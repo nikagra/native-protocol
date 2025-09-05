@@ -15,8 +15,8 @@
  */
 package com.datastax.oss.protocol.internal.response.result;
 
+import static com.datastax.oss.protocol.internal.ProtocolConstants.Version.V3;
 import static com.datastax.oss.protocol.internal.ProtocolConstants.Version.V4;
-import static com.datastax.oss.protocol.internal.ProtocolConstants.Version.V5;
 
 import com.datastax.oss.protocol.internal.Message;
 import com.datastax.oss.protocol.internal.PrimitiveCodec;
@@ -57,7 +57,7 @@ public class Prepared extends Result {
     public <B> void encode(B dest, Message message, PrimitiveCodec<B> encoder) {
       Prepared prepared = (Prepared) message;
       encoder.writeShortBytes(prepared.preparedQueryId, dest);
-      if (protocolVersion >= V5) {
+      if (protocolVersion >= V3) { // FIXME: Temporary adding support for extension in V3
         encoder.writeShortBytes(prepared.resultMetadataId, dest);
       }
       boolean hasPkIndices = (protocolVersion >= V4);
@@ -69,7 +69,7 @@ public class Prepared extends Result {
     public int encodedSize(Message message) {
       Prepared prepared = (Prepared) message;
       int size = PrimitiveSizes.sizeOfShortBytes(prepared.preparedQueryId);
-      if (protocolVersion >= V5) {
+      if (protocolVersion >= V3) { // FIXME: Temporary adding support for extension in V3
         assert prepared.resultMetadataId != null;
         size += PrimitiveSizes.sizeOfShortBytes(prepared.resultMetadataId);
       }
@@ -82,7 +82,10 @@ public class Prepared extends Result {
     @Override
     public <B> Message decode(B source, PrimitiveCodec<B> decoder) {
       byte[] preparedQueryId = decoder.readShortBytes(source);
-      byte[] resultMetadataId = (protocolVersion >= V5) ? decoder.readShortBytes(source) : null;
+      byte[] resultMetadataId =
+          (protocolVersion >= V3)
+              ? decoder.readShortBytes(source)
+              : null; // FIXME: Temporary adding support for extension in V3
       boolean hasPkIndices = (protocolVersion >= V4);
       RowsMetadata variablesMetadata =
           RowsMetadata.decode(source, decoder, hasPkIndices, protocolVersion);

@@ -61,7 +61,8 @@ public class PreparedTest extends MessageTestBase<Prepared> {
             null,
             null);
     RowsMetadata resultMetadata = new RowsMetadata(Collections.emptyList(), null, null, null);
-    Prepared initial = new Prepared(PREPARED_QUERY_ID, null, variablesMetadata, resultMetadata);
+    Prepared initial =
+        new Prepared(PREPARED_QUERY_ID, RESULT_METADATA_ID, variablesMetadata, resultMetadata);
     int protocolVersion = V3;
 
     MockBinaryString encoded = encode(initial, protocolVersion);
@@ -71,6 +72,7 @@ public class PreparedTest extends MessageTestBase<Prepared> {
             new MockBinaryString()
                 .int_(ProtocolConstants.ResultKind.PREPARED)
                 .shortBytes("0xcafebabe") // query id
+                .shortBytes("0xdeadbeef") // metadata id
                 // Variables metadata with 2 variables:
                 .int_(0x0001)
                 .int_(2)
@@ -87,6 +89,7 @@ public class PreparedTest extends MessageTestBase<Prepared> {
         .isEqualTo(
             PrimitiveSizes.INT
                 + (PrimitiveSizes.SHORT + "cafebabe".length() / 2)
+                + (PrimitiveSizes.SHORT + "deadbeef".length() / 2)
                 + (PrimitiveSizes.INT
                     + PrimitiveSizes.INT
                     + (PrimitiveSizes.SHORT + "ks1".length())
@@ -98,6 +101,7 @@ public class PreparedTest extends MessageTestBase<Prepared> {
     Prepared decoded = decode(encoded, protocolVersion);
 
     assertThat(Bytes.toHexString(decoded.preparedQueryId)).isEqualTo("0xcafebabe");
+    assertThat(Bytes.toHexString(decoded.resultMetadataId)).isEqualTo("0xdeadbeef");
     assertThat(decoded.variablesMetadata)
         .hasNoPagingState()
         .hasColumnSpecs(variablesMetadata.columnSpecs)
@@ -121,7 +125,8 @@ public class PreparedTest extends MessageTestBase<Prepared> {
             null,
             null,
             null);
-    Prepared initial = new Prepared(PREPARED_QUERY_ID, null, variablesMetadata, resultMetadata);
+    Prepared initial =
+        new Prepared(PREPARED_QUERY_ID, RESULT_METADATA_ID, variablesMetadata, resultMetadata);
     int protocolVersion = V3;
 
     MockBinaryString encoded = encode(initial, protocolVersion);
@@ -131,6 +136,7 @@ public class PreparedTest extends MessageTestBase<Prepared> {
             new MockBinaryString()
                 .int_(ProtocolConstants.ResultKind.PREPARED)
                 .shortBytes("0xcafebabe") // query id
+                .shortBytes("0xdeadbeef") // metadata id
                 // Variables metadata with no variables:
                 .int_(0x0000)
                 .int_(0)
@@ -147,6 +153,7 @@ public class PreparedTest extends MessageTestBase<Prepared> {
         .isEqualTo(
             PrimitiveSizes.INT
                 + (PrimitiveSizes.SHORT + "cafebabe".length() / 2)
+                + (PrimitiveSizes.SHORT + "deadbeef".length() / 2)
                 + (PrimitiveSizes.INT + PrimitiveSizes.INT)
                 + (PrimitiveSizes.INT
                     + PrimitiveSizes.INT
@@ -158,6 +165,7 @@ public class PreparedTest extends MessageTestBase<Prepared> {
     Prepared decoded = decode(encoded, protocolVersion);
 
     assertThat(Bytes.toHexString(decoded.preparedQueryId)).isEqualTo("0xcafebabe");
+    assertThat(Bytes.toHexString(decoded.resultMetadataId)).isEqualTo("0xdeadbeef");
     assertThat(decoded.variablesMetadata)
         .hasNoColumnSpecs()
         .hasColumnCount(0)
@@ -181,7 +189,8 @@ public class PreparedTest extends MessageTestBase<Prepared> {
             new int[] {0},
             null);
     RowsMetadata resultMetadata = new RowsMetadata(Collections.emptyList(), null, null, null);
-    Prepared initial = new Prepared(PREPARED_QUERY_ID, null, variablesMetadata, resultMetadata);
+    Prepared initial =
+        new Prepared(PREPARED_QUERY_ID, RESULT_METADATA_ID, variablesMetadata, resultMetadata);
 
     MockBinaryString encoded = encode(initial, V4);
 
@@ -190,6 +199,7 @@ public class PreparedTest extends MessageTestBase<Prepared> {
             new MockBinaryString()
                 .int_(ProtocolConstants.ResultKind.PREPARED)
                 .shortBytes("0xcafebabe") // query id
+                .shortBytes("0xdeadbeef") // result metadata id
                 // Variables metadata with 2 variables and 1 pk index:
                 .int_(0x0001)
                 .int_(2)
@@ -208,6 +218,7 @@ public class PreparedTest extends MessageTestBase<Prepared> {
         .isEqualTo(
             PrimitiveSizes.INT
                 + (PrimitiveSizes.SHORT + "cafebabe".length() / 2)
+                + (PrimitiveSizes.SHORT + "deadbeef".length() / 2)
                 + (PrimitiveSizes.INT
                     + PrimitiveSizes.INT
                     + PrimitiveSizes.INT
@@ -221,6 +232,7 @@ public class PreparedTest extends MessageTestBase<Prepared> {
     Prepared decoded = decode(encoded, V4);
 
     assertThat(Bytes.toHexString(decoded.preparedQueryId)).isEqualTo("0xcafebabe");
+    assertThat(Bytes.toHexString(decoded.resultMetadataId)).isEqualTo("0xdeadbeef");
     assertThat(decoded.variablesMetadata)
         .hasNoPagingState()
         .hasColumnSpecs(
@@ -246,7 +258,8 @@ public class PreparedTest extends MessageTestBase<Prepared> {
             null,
             null,
             null);
-    Prepared initial = new Prepared(PREPARED_QUERY_ID, null, variablesMetadata, resultMetadata);
+    Prepared initial =
+        new Prepared(PREPARED_QUERY_ID, RESULT_METADATA_ID, variablesMetadata, resultMetadata);
 
     MockBinaryString encoded = encode(initial, V4);
 
@@ -255,6 +268,7 @@ public class PreparedTest extends MessageTestBase<Prepared> {
             new MockBinaryString()
                 .int_(ProtocolConstants.ResultKind.PREPARED)
                 .shortBytes("0xcafebabe") // query id
+                .shortBytes("0xdeadbeef") // result metadata id
                 // Variables metadata with no variables:
                 .int_(0x0000)
                 .int_(0)
@@ -272,6 +286,7 @@ public class PreparedTest extends MessageTestBase<Prepared> {
         .isEqualTo(
             PrimitiveSizes.INT
                 + (PrimitiveSizes.SHORT + "cafebabe".length() / 2)
+                + (PrimitiveSizes.SHORT + "deadbeef".length() / 2)
                 + (PrimitiveSizes.INT + PrimitiveSizes.INT + PrimitiveSizes.INT)
                 + (PrimitiveSizes.INT
                     + PrimitiveSizes.INT
@@ -283,6 +298,7 @@ public class PreparedTest extends MessageTestBase<Prepared> {
     Prepared decoded = decode(encoded, V4);
 
     assertThat(Bytes.toHexString(decoded.preparedQueryId)).isEqualTo("0xcafebabe");
+    assertThat(Bytes.toHexString(decoded.resultMetadataId)).isEqualTo("0xdeadbeef");
     assertThat(decoded.variablesMetadata)
         .hasNoColumnSpecs()
         .hasColumnCount(0)
