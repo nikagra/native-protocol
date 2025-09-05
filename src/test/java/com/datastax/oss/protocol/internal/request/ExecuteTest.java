@@ -30,8 +30,8 @@ import org.junit.runner.RunWith;
 @RunWith(DataProviderRunner.class)
 public class ExecuteTest extends MessageTestBase<Execute> {
 
-  private byte[] queryId = Bytes.getArray(Bytes.fromHexString("0xcafebabe"));
-  private byte[] resultMetadataId = Bytes.getArray(Bytes.fromHexString("0xdeadbeef"));
+  private final byte[] queryId = Bytes.getArray(Bytes.fromHexString("0xcafebabe"));
+  private final byte[] resultMetadataId = Bytes.getArray(Bytes.fromHexString("0xdeadbeef"));
 
   public ExecuteTest() {
     super(Execute.class);
@@ -45,7 +45,7 @@ public class ExecuteTest extends MessageTestBase<Execute> {
   @Test
   @UseDataProvider(location = TestDataProviders.class, value = "protocolV3OrV4")
   public void should_encode_and_decode_with_default_options_v3_v4(int protocolVersion) {
-    Execute initial = new Execute(queryId, QueryOptions.DEFAULT);
+    Execute initial = new Execute(queryId, resultMetadataId, QueryOptions.DEFAULT);
 
     MockBinaryString encoded = encode(initial, protocolVersion);
 
@@ -53,12 +53,16 @@ public class ExecuteTest extends MessageTestBase<Execute> {
         .isEqualTo(
             new MockBinaryString()
                 .shortBytes("0xcafebabe")
+                .shortBytes("0xdeadbeef")
                 .unsignedShort(ProtocolConstants.ConsistencyLevel.ONE)
                 .byte_(0) // no flags
             );
     assertThat(encodedSize(initial, protocolVersion))
         .isEqualTo(
-            (PrimitiveSizes.SHORT + queryId.length) + PrimitiveSizes.SHORT + PrimitiveSizes.BYTE);
+            (PrimitiveSizes.SHORT + queryId.length)
+                + (PrimitiveSizes.SHORT + resultMetadataId.length)
+                + PrimitiveSizes.SHORT
+                + PrimitiveSizes.BYTE);
 
     Execute decoded = decode(encoded, protocolVersion);
 

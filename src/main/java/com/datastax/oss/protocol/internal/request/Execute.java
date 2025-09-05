@@ -15,7 +15,7 @@
  */
 package com.datastax.oss.protocol.internal.request;
 
-import static com.datastax.oss.protocol.internal.ProtocolConstants.Version.V5;
+import static com.datastax.oss.protocol.internal.ProtocolConstants.Version.V3;
 
 import com.datastax.oss.protocol.internal.Message;
 import com.datastax.oss.protocol.internal.PrimitiveCodec;
@@ -63,7 +63,7 @@ public class Execute extends Message {
     public <B> void encode(B dest, Message message, PrimitiveCodec<B> encoder) {
       Execute execute = (Execute) message;
       encoder.writeShortBytes(execute.queryId, dest);
-      if (protocolVersion >= V5) {
+      if (protocolVersion >= V3) { // FIXME: Temporary adding support for extension in V3
         encoder.writeShortBytes(execute.resultMetadataId, dest);
       }
       optionsCodec.encode(dest, execute.options, encoder);
@@ -73,7 +73,7 @@ public class Execute extends Message {
     public int encodedSize(Message message) {
       Execute execute = (Execute) message;
       int size = PrimitiveSizes.sizeOfShortBytes(execute.queryId);
-      if (protocolVersion >= V5) {
+      if (protocolVersion >= V3) { // FIXME: Temporary adding support for extension in V3
         assert execute.resultMetadataId != null;
         size += PrimitiveSizes.sizeOfShortBytes(execute.resultMetadataId);
       }
@@ -84,7 +84,7 @@ public class Execute extends Message {
     @Override
     public <B> Message decode(B source, PrimitiveCodec<B> decoder) {
       byte[] queryId = decoder.readShortBytes(source);
-      byte[] resultMetadataId = (protocolVersion >= V5) ? decoder.readShortBytes(source) : null;
+      byte[] resultMetadataId = (protocolVersion >= V3) ? decoder.readShortBytes(source) : null;
       QueryOptions options = optionsCodec.decode(source, decoder);
       return new Execute(queryId, resultMetadataId, options);
     }
